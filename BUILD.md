@@ -54,3 +54,62 @@ Account: @mahgal only. Wallet already verified bound (state file, 2026-11-27). N
 - Game implementation: BLOCKED by session-window gate (must start after opening).
 - Screenshots/determinism: BLOCKED (depends on implementation).
 - Repo/bundle/check/submit: BLOCKED (repo_created_after_open + no entry yet).
+
+## Post-open build (2026-12-02, fresh session after opening)
+
+Entry: Sunpatch Garden, an original gardening game. Twelve beds worked
+day by day across a four-season year (7 days per season): sow six
+original crops (Pearl Turnip, Sunberry, Amber Carrot, Frost Kale,
+Ember Pepper, Moon Melon), each with its own days-to-mature, water
+appetite, price and favoured season; soil moisture and fertility carry
+between days, rain soaks beds, dry crops stall then wither, and the
+season calendar strip stays on screen. The gardener stands at the
+selected bed with the tool in hand — the watering can drawn in hand,
+tilted and pouring, while watering. Seed and harvest inventories,
+orders, selling and a clean day-end summary complete the loop; reach
+150 coins to win. Keyboard and mouse both play; synthesized WebAudio
+effects; zero network requests.
+
+Source split by job under game/src/: config (crops/seasons/stages),
+random (seeded weather/orders), state (pure day-cycle logic), audio,
+render (beds, five growth stages per crop, gardener), hud (calendar,
+inventories, order card), input, shots (deterministic staged states),
+main (boot/loop). main.ts copies game/ + screenshots/ to the output
+and writes dossier.json via the vendored buildDossier.
+
+## Evidence
+
+- Logic simulation (Node, core modules): plant/water/grow/harvest,
+  sell, buy, drought wither, winter kale outgrowing a summer crop,
+  order fulfilment and all four shot states — SIM-OK.
+- Browser: headless Chromium renders of the live game and all four
+  ?shot= states, zero console errors; screenshots visually inspected
+  over three rounds (toast/label overlap, panel height, text-align
+  leak and summary overflow fixed between rounds).
+- Screenshots: 4 JPEGs, 1280x720, 141-196 KiB each (gate: at most
+  256 KiB, long side at most 1280, short side at least 480). Cover
+  shows beds at seed/sprout/leafy/budding/mature stages, the watering
+  can in hand mid-pour, seed and harvest inventories and the season
+  calendar together.
+- Determinism: two `node main.ts` runs into separate output dirs,
+  `diff -r` clean (DETERMINISM-OK); dossier.json sha256
+  c24dc72bbd549045018334d71de7727c14548d2b6a5b476e02884751a9d9d76b.
+- Repository: https://github.com/Mahgal/best-gardening-game-20261201-2200
+  created 2026-12-02T01:39:12Z (after opening), public, MIT LICENSE,
+  README carries the three make.fun badges, About website points at
+  make.fun, topics include makefun. Remote main read back equal to
+  local HEAD at first push (d676518).
+- Kit check: 4 passed, 1 failed (transcripts_present only — bundle is
+  run by the parent session), 15 skipped, 5 checked at submission.
+
+## SEEN (tried and set aside)
+
+- The system Chromium refused to start under a local policy; the
+  Playwright headless shell rendered the game instead.
+- A button helper leaked textAlign=center into the inventory rows,
+  shifting row text left into the crop icons; the helper now restores
+  left alignment after drawing.
+- The day-summary winter line overflowed its panel; season hints were
+  shortened and the panel widened.
+- The toast initially covered the first bed row's labels; beds moved
+  down and the toast slimmed so both read at once.
